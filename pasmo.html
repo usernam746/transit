@@ -1146,7 +1146,7 @@
 
             <!-- 公式ツール注記（履歴貼り付けセクションの真下、外側） -->
             <!-- 公式ツール注記（履歴貼り付けセクションの真下、外側） -->
-            <!-- version [r118] -->
+            <!-- version [r119] -->
             <div id="officialNotice" style="text-align: center; padding: 10px 12px; font-size: 12px; color: #666; line-height: 1.6;">
                 ※本ツールはPASMO協議会の公式ツールではありません。PASMOはPASMO協議会の登録商標です。
             </div>
@@ -3793,6 +3793,38 @@
             </div>
         </div>
     </div>
+
+<script>
+/* ===== ツールアクセスログ送信 ===== */
+/* このスクリプトはツール本体の動作に一切影響しません */
+/* 送るのは「開いたこと」だけ（ツール名・端末の番号・ブラウザの種類・どこから来たか・従業員番号）。乗車履歴や申請内容は送らない */
+/* 前提：アクセスログGAS側の ALLOWED_TOOLS に 'kotsuhi_pasmo' の登録が必要。未登録のツール名は記録されない */
+(function(){
+  try{
+    /* 初期設定の小窓（?settings=1）は数えない */
+    if(new URLSearchParams(location.search).has('settings')) return;
+    var GAS_URL='https://script.google.com/macros/s/AKfycbzlYmFxsRfYxR_4TSQjQlej-L5UGUm4fVp2JmZIpTcUgIijbhhDl_8ymDWyIc_C3UhfhQ/exec';
+    var TOOL_NAME='kotsuhi_pasmo';
+    var deviceId='';
+    try{
+      deviceId=localStorage.getItem('toolAccessDeviceId');
+      if(!deviceId){
+        deviceId='dev_'+Date.now()+'_'+Math.random().toString(36).substr(2,9);
+        localStorage.setItem('toolAccessDeviceId',deviceId);
+      }
+    }catch(e){deviceId='no_ls_'+Date.now();}
+    /* 初期設定で登録した従業員番号。未登録なら standalone */
+    var empId='standalone';
+    try{ empId=localStorage.getItem('transportation_expense_emp_id') || 'standalone'; }catch(e){}
+    if(typeof fetch!=='undefined'){
+      fetch(GAS_URL,{
+        method:'POST',
+        body:JSON.stringify({tool:TOOL_NAME,device_id:deviceId,user_agent:navigator.userAgent,referrer:document.referrer||'',emp_id:empId})
+      }).catch(function(){});
+    }
+  }catch(e){}
+})();
+</script>
 
 <!-- PDF.js v3.11.174 (CDN) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
