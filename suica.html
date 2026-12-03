@@ -267,6 +267,24 @@
             margin: 20px auto;
             display: block;
         }
+        /* PDFをドラッグする場所の案内（やわらかく光る） */
+        @keyframes pdfDropGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 160, 0, 0.0), 0 0 6px rgba(255, 160, 0, 0.35); background-color: #fff8e1; }
+            50%      { box-shadow: 0 0 0 6px rgba(255, 160, 0, 0.18), 0 0 18px rgba(255, 160, 0, 0.9); background-color: #ffecb3; }
+        }
+        .pdf-drop-guide {
+            display: inline-block;
+            vertical-align: middle;
+            padding: 8px 16px;
+            border: 2px dashed #ff8f00;
+            background-color: #fff8e1;
+            color: #e65100;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            animation: pdfDropGlow 1.6s ease-in-out infinite;
+        }
+
         /* ボタンの注目アニメーション（pulse-attentionクラスを付与すると発動） */
         .pulse-attention {
             animation: process-btn-pulse 1.4s ease-in-out infinite;
@@ -1082,8 +1100,8 @@
                                     </div>
                                 </li>
                                 <li>
-                                    <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display: none;" onchange="handlePdfUpload(event)">
-                                    <button type="button" onclick="document.getElementById('pdfFileInput').click()" style="padding: 6px 14px; background: #1976d2; color: white; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; transition: background 0.15s; vertical-align: middle;" onmouseover="this.style.background='#1565c0'" onmouseout="this.style.background='#1976d2'"><span class="poko-icon" id="iconPdfSelect">📄</span> PDFを選択</button>
+                                    <span class="pdf-drop-guide">📥 保存したPDFをこの画面にドラッグ</span><span style="vertical-align: middle; margin: 0 8px; color: #888; font-size: 12px;">または</span><input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display: none;" onchange="rememberPdfFile(event.target.files[0]); handlePdfUpload(event)">
+                                    <button type="button" onclick="document.getElementById('pdfFileInput').click()" style="padding: 4px 10px; background: white; color: #1976d2; border: 1px solid #1976d2; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer; transition: background 0.15s; vertical-align: middle;" onmouseover="this.style.background='#e3f2fd'" onmouseout="this.style.background='white'"><span class="poko-icon" id="iconPdfSelect">📄</span> PDFを選択</button>
                                 </li>
                             </ol>
                         </details>
@@ -1126,7 +1144,7 @@
             </div>
 
             <!-- 公式ツール注記（履歴貼り付けセクションの真下、外側） -->
-            <!-- version [s121] -->
+            <!-- version [s129] -->
             <div id="officialNotice" style="text-align: center; padding: 10px 12px; font-size: 12px; color: #666; line-height: 1.6;">
                 ※本ツールはJR東日本協議会の公式ツールではありません。SuicaはJR東日本協議会の登録商標です。
             </div>
@@ -1203,21 +1221,30 @@
 
             <!-- 貼り付け用セクション -->
             <div id="pasteSection" class="section hidden">
-                <h3><span id="iconApply" style="display: inline-block;">📊</span> 各種申請 <span style="font-size: 13px; color: #888; font-weight: normal; vertical-align: middle;">（※各SSへのリンクは<a href="#" onclick="event.preventDefault(); openUrlEditor();" style="color: #1976d2; text-decoration: underline; font-weight: bold;">初期設定</a>が必要です　※エビデンス添付は<a href="#" onclick="event.preventDefault(); document.getElementById('pdfFileInput').click();" style="color: #1976d2; text-decoration: underline; font-weight: bold;">PDFを選択</a>して操作してください）</span></h3>
-                <div id="applyNextHint" style="display: none; text-align: left; margin-bottom: 6px;">
-                    <span class="pyokopyoko" style="display: inline-block; background: #ff5252; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); position: relative; margin-left: 10px;">
-                        👇 ココをクリックして、B列に貼り付け
-                        <span style="position: absolute; bottom: -8px; left: 30px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ff5252;"></span>
-                    </span>
+                <h3><span id="iconApply" style="display: inline-block;">📊</span> 各種申請 <span style="font-size: 13px; color: #888; font-weight: normal; vertical-align: middle;">（※各SSへのリンクは<a href="#" onclick="event.preventDefault(); openUrlEditor();" style="color: #1976d2; text-decoration: underline; font-weight: bold;">初期設定</a>が必要です）</span></h3>
+                <div id="applyStepRow" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end;">
+                    <div style="position: relative;">
+                        <span id="applyHint1" class="pyokopyoko" style="display: none; position: absolute; bottom: calc(100% + 12px); left: 10px; white-space: nowrap; background: #ff5252; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 5;">👇 ココをクリックして、B列に貼り付け<span style="position: absolute; bottom: -8px; left: 30px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ff5252;"></span></span>
+                        <span id="applyHintPaste" class="pyokopyoko" style="display: none; position: absolute; bottom: calc(100% + 12px); left: 10px; white-space: nowrap; background: #ff5252; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 5;">✅ コピーしました。ココをクリックして、エビデンス画像添付シートに Ctrl+V<span style="position: absolute; bottom: -8px; left: 30px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ff5252;"></span></span>
+                        <button type="button" id="applySSButton" class="btn btn-apply-ss" onclick="onApplySSClick()" data-bounce="iconApply">①📊 申請用SS</button>
+                    </div>
+                    <div style="position: relative;">
+                        <span id="applyHint2" class="pyokopyoko" style="display: none; position: absolute; bottom: calc(100% + 12px); left: 10px; white-space: nowrap; background: #ff5252; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 5;">👇 次はココをクリック<span style="position: absolute; bottom: -8px; left: 30px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ff5252;"></span></span>
+                        <button type="button" id="evidenceCopyButton" class="btn" onclick="copyEvidenceImage()" data-bounce="iconApply" style="background: #e1bee7; color: #6a1b9a;">②📷 エビデンス画像をコピー</button>
+                    </div>
+                    <div style="position: relative;">
+                        <span id="applyHint3" class="pyokopyoko" style="display: none; position: absolute; bottom: calc(100% + 12px); left: 10px; white-space: nowrap; background: #ff5252; color: white; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 5;">👇 最後にココをクリックして、フォームで申請<span style="position: absolute; bottom: -8px; left: 30px; width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 8px solid #ff5252;"></span></span>
+                        <button type="button" id="applyFormButton" class="btn btn-apply-form" onclick="onApplyFormClick()" data-bounce="iconApply">③📝 申請用フォーム</button>
+                    </div>
+                    <div style="position: relative;">
+                        <button type="button" class="btn btn-apply-status" onclick="openRegisteredUrl('url3')" data-bounce="iconApply">④✅ 承認状況確認</button>
+                    </div>
                 </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button type="button" id="applySSButton" class="btn btn-apply-ss" onclick="deactivateApplyAttention(); openRegisteredUrl('url1')" data-bounce="iconApply">①📊 申請用SS</button>
-                    <button type="button" class="btn btn-apply-form" onclick="openFormWithPrefill()" data-bounce="iconApply">②📝 申請用フォーム</button>
-                    <button type="button" class="btn btn-apply-status" onclick="openRegisteredUrl('url3')" data-bounce="iconApply">③✅ 承認状況確認</button>
-                </div>
+                <div id="evidenceStatus" style="font-size: 13px; color: #666; margin-top: 8px;"></div>
+                <input type="file" id="evidencePdfInput" accept="application/pdf,.pdf" style="display: none;" onchange="handleEvidencePdfChosen(event)">
                 <div style="color: #666; font-size: 13px; margin-top: 10px;">
                     ※各初回のみ<a href="#" onclick="event.preventDefault(); openUrlEditor();" data-bounce="iconApply" style="color: #1976d2; text-decoration: underline; font-weight: bold;">初期設定</a>が必要です。申請者情報と各URLを登録してください。（各URLは<a href="#" onclick="event.preventDefault(); openFreeeRightWindow();" data-bounce="iconApply" style="color: #1976d2; text-decoration: underline; font-weight: bold;">freee人事労務</a>→従業員情報ページ→通勤交通費 から取得できます）<br>
-                    ※初期設定を行うと、<span style="color: #dc3545; font-weight: bold;">②申請用フォーム欄の入力も自動で行われます。</span>ボタンを押したら「続行」をクリックして自動入力された内容に不備がないか確認してください。<br>
+                    ※初期設定を行うと、<span style="color: #dc3545; font-weight: bold;">③申請用フォーム欄の入力も自動で行われます。</span>ボタンを押したら「続行」をクリックして自動入力された内容に不備がないか確認してください。<br>
                     ※登録情報は現在お使いのブラウザ内にのみ保存されます。PCやブラウザを変更した場合は、再度登録が必要になります。
                 </div>
             </div>
@@ -1246,18 +1273,28 @@
 
                     <div style="background: #f5f7fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
                         <h4 style="margin-bottom: 4px; color: #00AC47;">🔗 URL登録</h4>
-                        <p style="color: #666; font-size: 12px; margin-bottom: 12px;">freeeログイン→従業員情報ページ→通勤交通費→各URL</p>
+                        <p style="color: #666; font-size: 12px; margin-bottom: 12px;"><b>【1】下の3つ</b>：freeeログイン→従業員情報ページ→通勤交通費 に出ているURLをコピーして貼り付け</p>
                         <div style="margin-bottom: 12px;">
-                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">①📊 申請用SS</label>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">📊 申請用SS</label>
                             <input type="text" id="urlInput1" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;" placeholder="https://...">
                         </div>
                         <div style="margin-bottom: 12px;">
-                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">②📝 申請用フォーム</label>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">📝 申請用フォーム</label>
                             <input type="text" id="urlInput2" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;" placeholder="https://...">
                         </div>
                         <div>
-                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">③✅ 承認状況確認</label>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">✅ 承認状況確認</label>
                             <input type="text" id="urlInput3" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;" placeholder="https://...">
+                        </div>
+                        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ccc;">
+                            <p style="color: #666; font-size: 12px; margin-bottom: 8px;"><b>【2】エビデンス画像添付シート</b>：freeeには出ません。下の順で取ります</p>
+                            <ol style="color: #666; font-size: 12px; margin: 0 0 10px 18px; padding: 0; line-height: 1.9;">
+                                <li><button type="button" onclick="openSsForEvidenceUrl()" style="padding: 3px 10px; background: #bbdefb; color: #1565c0; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;">📊 申請用SSを開く</button></li>
+                                <li>画面の下にある「エビデンス画像添付シート」のタブをクリック</li>
+                                <li>画面の上のアドレスバーのURLをコピーして、下の欄に貼り付け</li>
+                            </ol>
+                            <label style="display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px;">📎 エビデンス画像添付シート</label>
+                            <input type="text" id="urlInput4" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; font-size: 13px;" placeholder="https://...">
                         </div>
                     </div>
                     <div style="display: flex; gap: 10px; justify-content: flex-end;">
@@ -1291,12 +1328,14 @@
         const URL_STORAGE_KEYS = {
             url1: 'transportation_expense_url1',  // ①申請用SS
             url2: 'transportation_expense_url2',  // ②申請用フォーム
-            url3: 'transportation_expense_url3'   // ③承認状況確認
+            url3: 'transportation_expense_url3',  // ④承認状況確認
+            url4: 'transportation_expense_url4'   // エビデンス画像添付シート（申請用SSの別タブ）
         };
         const URL_LABELS = {
             url1: '①申請用SS',
-            url2: '②申請用フォーム',
-            url3: '③承認状況確認'
+            url2: '③申請用フォーム',
+            url3: '④承認状況確認',
+            url4: 'エビデンス画像添付シート'
         };
         // 従業員情報保存キー
         const EMP_ID_KEY = 'transportation_expense_emp_id';
@@ -1458,6 +1497,7 @@
             document.getElementById('urlInput1').value   = localStorage.getItem(URL_STORAGE_KEYS.url1) || '';
             document.getElementById('urlInput2').value   = localStorage.getItem(URL_STORAGE_KEYS.url2) || '';
             document.getElementById('urlInput3').value   = localStorage.getItem(URL_STORAGE_KEYS.url3) || '';
+            document.getElementById('urlInput4').value   = localStorage.getItem(URL_STORAGE_KEYS.url4) || '';
             document.getElementById('empIdInput').value  = localStorage.getItem(EMP_ID_KEY) || '';
             document.getElementById('empNameInput').value = localStorage.getItem(EMP_NAME_KEY) || '';
             document.getElementById('empEmailInput').value = localStorage.getItem(EMP_EMAIL_KEY) || '';
@@ -1475,11 +1515,23 @@
             }
         }
 
+        // 初期設定：エビデンス画像添付シートのURLを取りに行くために、申請用SSを開く
+        function openSsForEvidenceUrl() {
+            const typed = document.getElementById('urlInput1').value.trim();
+            const url = typed || localStorage.getItem(URL_STORAGE_KEYS.url1);
+            if (!url) {
+                alert('先に【1】の「申請用SS」のURLを入力してください。');
+                return;
+            }
+            window.open(url, '_blank');
+        }
+
         function saveUrls() {
             const inputs = {
                 url1: document.getElementById('urlInput1').value.trim(),
                 url2: document.getElementById('urlInput2').value.trim(),
-                url3: document.getElementById('urlInput3').value.trim()
+                url3: document.getElementById('urlInput3').value.trim(),
+                url4: document.getElementById('urlInput4').value.trim()
             };
             // 空欄なら既存値を維持する（誤って空のまま保存ボタンを押した場合に過去のデータを失わないように）
             for (const key in inputs) {
@@ -1506,7 +1558,7 @@
         function openFormWithPrefill() {
             const baseUrl = localStorage.getItem(URL_STORAGE_KEYS.url2);
             if (!baseUrl) {
-                alert('②申請用フォーム のURLが未登録です。\n「初期設定」リンクから登録してください。');
+                alert('③申請用フォーム のURLが未登録です。\n「初期設定」リンクから登録してください。');
                 return;
             }
             const empId = localStorage.getItem(EMP_ID_KEY);
@@ -2287,17 +2339,78 @@
             if (hint) hint.style.display = 'none';
             if (btn) btn.classList.remove('pulse-attention');
         }
+        // 申請の流れの案内（赤い吹き出し）：1=申請用SS、2=エビデンス画像をコピー、3=申請用フォーム
+        const APPLY_HINT_BUTTONS = { 1: 'applySSButton', 2: 'evidenceCopyButton', 3: 'applyFormButton' };
+        let applyHintStage = 0;          // いま出している吹き出し（0は無し、'paste'は貼り付け案内）
+        let applyHintPendingStep = 0;    // ツールに戻ってきたときに出す番号（0は無し）
+        let applyHintLeftPage = false;   // 別の画面へ移ったかどうか
+
+        function showApplyHint(step) {
+            for (let i = 1; i <= 3; i++) {
+                const hint = document.getElementById('applyHint' + i);
+                const btn = document.getElementById(APPLY_HINT_BUTTONS[i]);
+                if (hint) hint.style.display = (i === step) ? 'inline-block' : 'none';
+                if (btn) btn.classList.toggle('pulse-attention', i === step);
+            }
+            // 'paste'：エビデンスをコピーした直後の「申請用SSに Ctrl+V」の案内
+            const pasteHint = document.getElementById('applyHintPaste');
+            if (pasteHint) pasteHint.style.display = (step === 'paste') ? 'inline-block' : 'none';
+            if (step === 'paste') {
+                const ssBtn = document.getElementById('applySSButton');
+                if (ssBtn) ssBtn.classList.add('pulse-attention');
+            }
+            applyHintStage = step;
+            const row = document.getElementById('applyStepRow');
+            if (row) row.style.paddingTop = step ? '46px' : '0';   // 吹き出しの分だけ上を空ける
+        }
+        // いまの吹き出しを消し、別の画面から戻ってきたときに次の番号の吹き出しを出す
+        function showApplyHintOnReturn(step) {
+            showApplyHint(0);
+            applyHintPendingStep = step;
+            applyHintLeftPage = false;
+        }
+        function showPendingApplyHint() {
+            if (!applyHintPendingStep || !applyHintLeftPage) return;
+            const step = applyHintPendingStep;
+            applyHintPendingStep = 0;
+            applyHintLeftPage = false;
+            showApplyHint(step);
+        }
+        window.addEventListener('blur', function() {
+            if (applyHintPendingStep) applyHintLeftPage = true;
+        });
+        window.addEventListener('focus', showPendingApplyHint);
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden) {
+                if (applyHintPendingStep) applyHintLeftPage = true;
+            } else {
+                showPendingApplyHint();
+            }
+        });
+
         function activateApplyAttention() {
-            const hint = document.getElementById('applyNextHint');
-            const btn = document.getElementById('applySSButton');
-            if (hint) hint.style.display = 'block';
-            if (btn) btn.classList.add('pulse-attention');
+            applyHintPendingStep = 0;
+            showApplyHint(1);
         }
         function deactivateApplyAttention() {
-            const hint = document.getElementById('applyNextHint');
-            const btn = document.getElementById('applySSButton');
-            if (hint) hint.style.display = 'none';
-            if (btn) btn.classList.remove('pulse-attention');
+            applyHintPendingStep = 0;
+            showApplyHint(0);
+        }
+        // ①申請用SS：開いたら、戻ってきたときに②の案内を出す
+        function onApplySSClick() {
+            deactivateCopyAttention();
+            // エビデンスをコピー済みなら、エビデンス画像添付シートを開く（未登録なら申請用SS）。戻ったあとは③へ
+            // まだコピーしていなければ、申請用SSを開く。戻ったあとは②へ
+            const pasting = (applyHintStage === 'paste' || applyHintPendingStep === 3);
+            const key = (pasting && localStorage.getItem(URL_STORAGE_KEYS.url4)) ? 'url4' : 'url1';
+            if (localStorage.getItem(URL_STORAGE_KEYS[key])) showApplyHintOnReturn(pasting ? 3 : 2);
+            openRegisteredUrl(key);
+        }
+        // ③申請用フォーム：案内を消して開く
+        function onApplyFormClick() {
+            deactivateCopyAttention();
+            deactivateApplyAttention();
+            openFormWithPrefill();
         }
         function setupProcessAttention() {
             const ta = document.getElementById('suicaData');
@@ -3882,6 +3995,195 @@ async function handlePdfUpload(event) {
     }
 }
 
+// ========== PDFのドラッグ読み込み と エビデンス画像コピー ==========
+
+// 最後に読み込んだPDF（エビデンス画像コピーで使う。ページを閉じると消える）
+let lastPdfFile = null;
+
+function isPdfFile(file) {
+    return !!file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
+}
+
+function rememberPdfFile(file) {
+    if (isPdfFile(file)) lastPdfFile = file;
+}
+
+function setEvidenceStatus(message, isError) {
+    const el = document.getElementById('evidenceStatus');
+    if (!el) return;
+    el.textContent = message;
+    el.style.color = isError ? '#dc3545' : '#666';
+}
+
+// コピー成功の表示（別のPDFに替える入口つき）
+function setEvidenceCopied(name) {
+    const el = document.getElementById('evidenceStatus');
+    if (!el) return;
+    el.textContent = 'コピーしたPDF：' + name + '　';
+    el.style.color = '#666';
+    const link = document.createElement('a');
+    link.href = '#';
+    link.textContent = '別のPDFにする';
+    link.style.cssText = 'color: #1976d2; text-decoration: underline;';
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.getElementById('evidencePdfInput').click();
+    });
+    el.appendChild(link);
+}
+
+// PDFをこの画面にドラッグ＆ドロップして読み込む
+(function setupPdfDrop() {
+    let depth = 0;
+    function overlay() { return document.getElementById('pdfDropOverlay'); }
+    function hasFiles(e) {
+        return !!e.dataTransfer && Array.from(e.dataTransfer.types || []).indexOf('Files') !== -1;
+    }
+    function hide() { depth = 0; const o = overlay(); if (o) o.style.display = 'none'; }
+
+    window.addEventListener('dragenter', function(e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        depth++;
+        const o = overlay(); if (o) o.style.display = 'flex';
+    });
+    window.addEventListener('dragover', function(e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault(); // これが無いとブラウザがPDFをそのまま開いてしまう
+        e.dataTransfer.dropEffect = 'copy';
+    });
+    window.addEventListener('dragleave', function(e) {
+        if (!hasFiles(e)) return;
+        depth = Math.max(0, depth - 1);
+        if (depth === 0) hide();
+    });
+    window.addEventListener('drop', function(e) {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        hide();
+        const file = Array.from(e.dataTransfer.files || []).find(isPdfFile);
+        if (!file) {
+            alert('PDFファイルをドロップしてください。');
+            return;
+        }
+        rememberPdfFile(file);
+        // 「PDFを選択」で選んだときと同じ処理に渡す
+        handlePdfUpload({ target: { files: [file], value: '' } });
+    });
+})();
+
+// 画像のまわりの白い余白を切り落とす（中身がある範囲ぎりぎりまで）
+function trimWhiteMargin(canvas) {
+    const w = canvas.width, h = canvas.height;
+    const data = canvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const limit = 245; // これより暗い点を「中身」とみなす
+    let top = h, bottom = -1, left = w, right = -1;
+    for (let y = 0; y < h; y++) {
+        let rowHas = false;
+        for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 4;
+            if (data[i] < limit || data[i + 1] < limit || data[i + 2] < limit) {
+                rowHas = true;
+                if (x < left) left = x;
+                if (x > right) right = x;
+            }
+        }
+        if (rowHas) {
+            if (y < top) top = y;
+            bottom = y;
+        }
+    }
+    if (bottom < 0 || right < 0) return canvas; // 真っ白なページはそのまま
+    const cw = right - left + 1, ch = bottom - top + 1;
+    const out = document.createElement('canvas');
+    out.width = cw;
+    out.height = ch;
+    out.getContext('2d').drawImage(canvas, left, top, cw, ch, 0, 0, cw, ch);
+    return out;
+}
+
+// PDFの全ページを1枚の画像（PNG）にする
+async function renderPdfToPngBlob(file) {
+    const arrayBuffer = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+    const scale = 2;
+    const pages = [];
+    for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const viewport = page.getViewport({ scale: scale });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        pages.push(trimWhiteMargin(canvas));
+    }
+    const width = Math.max.apply(null, pages.map(function(c) { return c.width; }));
+    const height = pages.reduce(function(sum, c) { return sum + c.height; }, 0);
+    const out = document.createElement('canvas');
+    out.width = width;
+    out.height = height;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#ffffff';
+    octx.fillRect(0, 0, width, height);
+    let y = 0;
+    pages.forEach(function(c) { octx.drawImage(c, 0, y); y += c.height; });
+    return new Promise(function(resolve, reject) {
+        out.toBlob(function(blob) {
+            if (blob) resolve(blob); else reject(new Error('画像の作成に失敗しました'));
+        }, 'image/png');
+    });
+}
+
+// エビデンス用のPDFだけを選んだとき（履歴の読み込みはしない）
+function handleEvidencePdfChosen(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!isPdfFile(file)) {
+        setEvidenceStatus('PDFファイルを選んでください。', true);
+        return;
+    }
+    lastPdfFile = file;
+    copyEvidenceImage();
+}
+
+// 読み込んだPDFを画像にしてクリップボードへコピー
+function copyEvidenceImage() {
+    if (typeof deactivateCopyAttention === 'function') deactivateCopyAttention();
+    if (!lastPdfFile) {
+        // まだPDFが無いときは、画像にするPDFだけを選んでもらう（履歴データには触らない）
+        document.getElementById('evidencePdfInput').click();
+        return;
+    }
+    if (typeof pdfjsLib === 'undefined') {
+        setEvidenceStatus('PDF読み込み機能の準備ができていません。ページを再読み込みしてください。', true);
+        return;
+    }
+    if (!navigator.clipboard || typeof navigator.clipboard.write !== 'function' || typeof ClipboardItem === 'undefined') {
+        setEvidenceStatus('このブラウザでは画像のコピーができません。Chrome か Edge をお使いください。', true);
+        return;
+    }
+    const name = lastPdfFile.name;
+    setEvidenceStatus('画像を作成中です…', false);
+    // クリックの直後にコピーを始める必要があるため、画像は「作成中の約束」のまま渡す
+    const blobPromise = renderPdfToPngBlob(lastPdfFile);
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })])
+        .then(function() {
+            setEvidenceCopied(name);
+            if (typeof showApplyHintOnReturn === 'function') {
+                showApplyHintOnReturn(3);
+                showApplyHint('paste');
+            }
+        })
+        .catch(function(err) {
+            console.error('エビデンス画像コピー失敗:', err);
+            setEvidenceStatus('コピーできませんでした。もう一度「②エビデンス画像をコピー」を押してください。', true);
+        });
+}
+
 </script>
 
 
@@ -4212,5 +4514,8 @@ async function handlePdfUpload(event) {
                             </div>
                         </div>
                     </div>
+    <div id="pdfDropOverlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(25,118,210,0.35); z-index: 2000; justify-content: center; align-items: center; pointer-events: none;">
+        <div style="background: white; color: #1565c0; font-size: 22px; font-weight: bold; padding: 28px 44px; border-radius: 14px; border: 3px dashed #1976d2; box-shadow: 0 8px 24px rgba(0,0,0,0.3);">📄 ここにPDFをドロップ</div>
+    </div>
 </body>
 </html>

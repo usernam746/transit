@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>交通費変換ツール</title>
 <link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&display=swap" rel="stylesheet">
-<!-- version [index_v39] -->
+<!-- version [index_v42] -->
 <style>
   * { box-sizing: border-box; }
   body {
@@ -234,18 +234,30 @@
 
       <div class="modal-section">
         <h3>🔗 URL登録</h3>
-        <p class="hint"><a href="#" onclick="event.preventDefault(); openFreeeOnRight();" style="color: #1976d2; text-decoration: underline; font-weight: bold; cursor: pointer;">freeeログイン</a> → 従業員情報ページ → 通勤交通費申請 → 各URLをコピペ</p>
+        <p class="hint"><b>【1】下の3つ</b>：<a href="#" onclick="event.preventDefault(); openFreeeOnRight();" style="color: #1976d2; text-decoration: underline; font-weight: bold; cursor: pointer;">freeeログイン</a> → 従業員情報ページ → 通勤交通費申請 に出ているURLをコピペ</p>
         <div class="field">
-          <label>①📊 申請用SS</label>
+          <label>📊 申請用SS</label>
           <input type="text" id="urlInput1" placeholder="https://...">
         </div>
         <div class="field">
-          <label>②📝 申請用フォーム</label>
+          <label>📝 申請用フォーム</label>
           <input type="text" id="urlInput2" placeholder="https://...">
         </div>
         <div class="field">
-          <label>③✅ 承認状況確認</label>
+          <label>✅ 承認状況確認</label>
           <input type="text" id="urlInput3" placeholder="https://...">
+        </div>
+        <div style="margin-top: 16px; padding-top: 14px; border-top: 1px dashed #ccc;">
+          <p class="hint" style="margin-bottom: 8px;"><b>【2】エビデンス画像添付シート</b>：freeeには出ません。下の順で取ります</p>
+          <ol style="color: #666; font-size: 12px; margin: 0 0 10px 18px; padding: 0; line-height: 1.9;">
+            <li><button type="button" onclick="openSsForEvidenceUrl()" style="padding: 3px 10px; background: #bbdefb; color: #1565c0; border: none; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer;">📊 申請用SSを開く</button></li>
+            <li>画面の下にある「エビデンス画像添付シート」のタブをクリック</li>
+            <li>画面の上のアドレスバーのURLをコピーして、下の欄に貼り付け</li>
+          </ol>
+          <div class="field">
+            <label>📎 エビデンス画像添付シート</label>
+            <input type="text" id="urlInput4" placeholder="https://...">
+          </div>
         </div>
       </div>
 
@@ -264,6 +276,7 @@
       url1: 'transportation_expense_url1',
       url2: 'transportation_expense_url2',
       url3: 'transportation_expense_url3',
+      url4: 'transportation_expense_url4',
       empId: 'transportation_expense_emp_id',
       empName: 'transportation_expense_emp_name',
       empEmail: 'transportation_expense_emp_email'
@@ -342,6 +355,7 @@
       document.getElementById('urlInput1').value    = localStorage.getItem(KEYS.url1) || '';
       document.getElementById('urlInput2').value    = localStorage.getItem(KEYS.url2) || '';
       document.getElementById('urlInput3').value    = localStorage.getItem(KEYS.url3) || '';
+      document.getElementById('urlInput4').value    = localStorage.getItem(KEYS.url4) || '';
       document.getElementById('empIdInput').value   = localStorage.getItem(KEYS.empId) || '';
       document.getElementById('empNameInput').value = localStorage.getItem(KEYS.empName) || '';
       document.getElementById('empEmailInput').value = localStorage.getItem(KEYS.empEmail) || '';
@@ -363,11 +377,23 @@
       closeSettings();
     }
 
+    // エビデンス画像添付シートのURLを取りに行くために、申請用SSを開く
+    function openSsForEvidenceUrl() {
+      const typed = document.getElementById('urlInput1').value.trim();
+      const url = typed || localStorage.getItem(KEYS.url1);
+      if (!url) {
+        alert('先に【1】の「申請用SS」のURLを入力してください。');
+        return;
+      }
+      window.open(url, '_blank');
+    }
+
     function saveSettings() {
       const map = {
         url1:    document.getElementById('urlInput1').value.trim(),
         url2:    document.getElementById('urlInput2').value.trim(),
         url3:    document.getElementById('urlInput3').value.trim(),
+        url4:    document.getElementById('urlInput4').value.trim(),
         empId:   document.getElementById('empIdInput').value.trim(),
         empName: document.getElementById('empNameInput').value.trim(),
         empEmail: document.getElementById('empEmailInput').value.trim()
